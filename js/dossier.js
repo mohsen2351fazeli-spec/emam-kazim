@@ -155,12 +155,39 @@
     body.scrollTop = 0;
   }
 
+  var FN = /\[\[fn:(\d+:\d+)\]\]/g;
+  function dly(d) { return '--d:' + Math.min(d, 9); }
   function secInner(s) {
     var d = 0, h = '';
     if (s.p) h += '<p class="sec-p" style="--d:' + (d++) + '">' + KZ.rich(s.p) + '</p>';
     if (s.items) h += '<ul class="sec-list">' + s.items.map(function (it) {
       return '<li style="--d:' + (d++) + '"><i class="twig"></i><span>' + KZ.rich(it) + '</span></li>';
     }).join('') + '</ul>';
+    if (s.ps) {
+      /* پاورقی‌ها به ترتیبِ دیده‌شدن در متنِ همین بخش شماره می‌خورند */
+      var fn = s.fn || {}, fo = s.fo || {}, seq = {}, order = [];
+      s.ps.forEach(function (t) {
+        t.replace(FN, function (m, k) { if (fn[k] && !seq[k]) seq[k] = order.push(k); return m; });
+      });
+      s.ps.forEach(function (t) {
+        var li = /^([۰-۹]+)\.\s+([\s\S]*)$/.exec(t);
+        var html = KZ.rich(li ? li[2] : t).replace(FN, function (m, k) {
+          if (!seq[k]) return '';
+          var n = KZ.fa(seq[k]);
+          return '<button type="button" class="fnr" data-k="' + k + '" title="' + KZ.esc(fn[k].slice(0, 220)) + '" aria-label="پاورقی ' + n + '">' + n + '</button>';
+        });
+        h += li
+          ? '<p class="sec-li" style="' + dly(d++) + '"><b class="no">' + li[1] + '</b><span>' + html + '</span></p>'
+          : '<p class="sec-p" style="' + dly(d++) + '">' + html + '</p>';
+      });
+      var keys = order.concat(Object.keys(fo));
+      if (keys.length) {
+        h += '<details class="notes" style="' + dly(d++) + '"><summary><span>پاورقی‌ها و منابع</span><em>' + KZ.fa(keys.length) + '</em></summary><ol>' +
+          keys.map(function (k, i) {
+            return '<li data-k="' + k + '"><span class="nn">' + KZ.fa(i + 1) + '</span><span class="nt">' + KZ.esc(fn[k] || fo[k]) + '</span></li>';
+          }).join('') + '</ol></details>';
+      }
+    }
     return h;
   }
 
@@ -269,7 +296,7 @@
     var html =
       '<article class="sec"><h3 class="sec-title" style="--d:0">' + KZ.esc(s.t) + '</h3>' + secInner(s).replace(/--d:(\d+)/g, function (m, d) { return '--d:' + (+d + 1); }) + '</article>' +
       (n > 1 ? '<button type="button" class="sec-next" data-i="' + ((i + 1) % n) + '"><span>شاخه‌ی بعدی</span><b>' + KZ.esc(next.t) + '</b></button>' : '');
-    var put = function () { pane.innerHTML = html; pane.classList.remove('out'); pane.classList.remove('in'); void pane.offsetWidth; pane.classList.add('in'); };
+    var put = function () { pane.innerHTML = html; pane.scrollTop = 0; pane.classList.remove('out'); pane.classList.remove('in'); void pane.offsetWidth; pane.classList.add('in'); };
     if (pane.firstChild && !KZ.reduced) { pane.classList.add('out'); setTimeout(put, 140); } else put();
   }
 
@@ -278,6 +305,13 @@
     var t = e.target.closest('button, a'); if (!t) return;
     if (t.classList.contains('node') || t.classList.contains('vn-btn')) { select(+t.getAttribute('data-i')); }
     else if (t.classList.contains('sec-next')) { select(+t.getAttribute('data-i')); }
+    else if (t.classList.contains('fnr')) {
+      var host = t.closest('.sec, .vn-in'), det = host && host.querySelector('.notes');
+      if (!det) return;
+      det.open = true;
+      var nl = det.querySelector('li[data-k="' + t.getAttribute('data-k') + '"]');
+      if (nl) { nl.classList.remove('hit'); void nl.offsetWidth; nl.classList.add('hit'); nl.scrollIntoView({ block: 'center', behavior: KZ.reduced ? 'auto' : 'smooth' }); }
+    }
     else if (t.classList.contains('xref')) { e.preventDefault(); switchTo(t.getAttribute('data-go')); }
     else if (t.classList.contains('mini-chip')) {
       var id = t.getAttribute('data-const');
