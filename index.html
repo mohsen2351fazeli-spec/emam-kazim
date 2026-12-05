@@ -73,6 +73,7 @@
       <div class="hero-row">
         <div class="stars">
           <span class="stars-h">صورت‌های فلکی</span>
+          <button class="stars-btn" type="button" id="stars-btn" aria-expanded="false" aria-controls="const-chips"><span>صورت‌های فلکی</span><i aria-hidden="true"></i></button>
           <div class="stars-list" id="const-chips" role="group" aria-label="صورت‌های فلکی، پیوندهای موضوعی"></div>
         </div>
         <div class="cam" role="group" aria-label="کنترل دوربین">
@@ -108,10 +109,11 @@
   <section class="era" id="era" aria-labelledby="h-era">
     <div class="wrap">
       <h2 id="h-era">سی‌وپنج سال امامت، چهار خلیفه</h2>
-      <p class="sec-lead">امام در سال ۱۲۸ قمری به دنیا آمدند و در ۱۸۳ شهید شدند. امامتشان از حدود سال ۱۴۸ آغاز شد و تا شهادت، زیر سایه‌ی چهار خلیفه‌ی عباسی گذشت. روی هر خلیفه بزنید.</p>
+      <p class="sec-lead">امام در سال ۱۲۸ قمری به دنیا آمدند و در ۱۸۳ شهید شدند. امامتشان از حدود سال ۱۴۸ آغاز شد و تا شهادت، زیر سایه‌ی چهار خلیفه‌ی عباسی گذشت. <span class="only-wide">روی هر خلیفه بزنید.</span><span class="only-narrow">پایین بروید؛ مهرِ بالای صفحه همان سالی را نشان می‌دهد که به آن رسیده‌اید.</span></p>
       <div class="tl-scroll" tabindex="0" role="region" aria-label="نوار زمان، سال‌های قمری ۱۲۸ تا ۱۹۳">
         <div class="tl" id="tl"></div>
       </div>
+      <div class="vtl" id="vtl" role="group" aria-label="نوار زمان عمودی، سال‌های قمری ۱۲۸ تا ۱۹۳"></div>
       <article class="caliph-card" id="caliph-card" aria-live="polite"></article>
     </div>
   </section>
@@ -151,15 +153,46 @@
       <blockquote>
         <p>دوران امامت آن حضرت، عصر شکل‌گیری عقلانیت شیعی، تثبیت مرجعیت علمی، و عبور موفق از سنگین‌ترین فتنه‌های فکری و مالی بوده است.</p>
       </blockquote>
-      <p class="credit">این صفحه بر پایه‌ی مقاله‌ی «بررسی خط به خط، جامع و مفصل سیره امام موسی بن جعفر (ع) و شرح حال تفکیکی ۳۸ تن از اصحاب، معاصران و مخالفان» ساخته شده است. در مقاله‌ی اصلی دو برادر معاویة بن عمار با شماره‌ی ۲۵ و ۲۶ یک‌جا آمده‌اند و در اینجا یک سیاره‌اند.</p>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <span>امام کاظم و یارانش</span>
-    <a href="#top">بازگشت به بالا</a>
+    <div class="foot-top">
+      <div class="foot-id">
+        <svg class="foot-mark" viewBox="-100 -100 200 200" aria-hidden="true"><use href="#shamseh"/></svg>
+        <div>
+          <p class="foot-name">امام کاظم و یارانش</p>
+          <p class="foot-sub">منظومه‌ی اصحاب، معاصران و مخالفان امام موسی بن جعفر (ع)</p>
+        </div>
+      </div>
+      <nav class="foot-nav" aria-label="بخش‌های صفحه">
+        <p class="foot-h">در این صفحه</p>
+        <a href="#sky">منظومه</a>
+        <a href="#imam">پنج پرتو</a>
+        <a href="#era">زمانه</a>
+        <a href="#prisons">چهار زندان</a>
+        <a href="#index">فهرست یاران</a>
+      </nav>
+      <div class="foot-how">
+        <p class="foot-h">راهنمای دیدن</p>
+        <dl>
+          <div><dt>بکشید</dt><dd>منظومه می‌چرخد</dd></div>
+          <div><dt>دو انگشت</dt><dd>نزدیک و دور می‌شود</dd></div>
+          <div class="kb"><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>شخص پیشین و بعدی</dd></div>
+          <div class="kb"><dt><kbd>Esc</kbd></dt><dd>بستن پرونده</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="foot-colophon">
+      <p class="foot-h">ترقیمه</p>
+      <p>این صفحه بر پایه‌ی مقاله‌ی «بررسی خط به خط، جامع و مفصل سیره امام موسی بن جعفر (ع) و شرح حال تفکیکی ۳۸ تن از اصحاب، معاصران و مخالفان» ساخته شده است. در مقاله‌ی اصلی دو برادر معاویة بن عمار با شماره‌ی ۲۵ و ۲۶ یک‌جا آمده‌اند و در اینجا یک سیاره‌اند.</p>
+    </div>
+    <div class="foot-base">
+      <p>حروف: استعداد و امیری، با مجوز OFL</p>
+      <a class="to-top" href="#top"><span>بازگشت به بالا</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
   </div>
 </footer>
 
@@ -183,6 +216,7 @@
 <script src="js/data-core.js"></script>
 <script src="js/data-people-a.js"></script>
 <script src="js/data-people-b.js"></script>
+<script src="js/data-book.js"></script>
 <script src="js/common.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/dossier.js"></script>
