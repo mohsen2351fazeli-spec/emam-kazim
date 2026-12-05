@@ -34,9 +34,20 @@
     secs.forEach(function (s) { if (s) io.observe(s); });
   }
 
+  /* ---------- صورت‌های فلکی در موبایل: ورقی که باز و بسته می‌شود ---------- */
+  (function starsSheet() {
+    var btn = $('#stars-btn'), ui = $('.hero-ui'), list = $('#const-chips');
+    if (!btn || !ui || !list) return;
+    function set(on) { ui.classList.toggle('stars-open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); set(!ui.classList.contains('stars-open')); });
+    list.addEventListener('click', function (e) { if (e.target.closest('.star-i')) set(false); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.stars')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  })();
+
   /* ---------- پنج پرتو ---------- */
   (function rays() {
-    var sec = KZ.imam.sections.filter(function (s) { return s.t === 'اقدام‌های راهبردی'; })[0];
+    var sec = KZ.imam.rays;
     var items = sec.items.map(function (it) {
       var m = it.match(/^\*\*(.+?):\*\*\s*(.*)$/);
       return { t: m[1], d: m[2] };
@@ -58,7 +69,7 @@
       svg.appendChild(path);
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'ray-lab'; b.textContent = it.t; b.setAttribute('data-i', i);
-      var lx = 50 + Math.cos(a) * 47, ly = 50 + Math.sin(a) * 45;
+      var lx = 50 + Math.cos(a) * 42, ly = 50 + Math.sin(a) * 45;
       b.style.left = lx + '%'; b.style.top = ly + '%';
       b.setAttribute('aria-pressed', 'false');
       fig.appendChild(b);
@@ -144,6 +155,119 @@
       var o = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { tl.classList.add('in'); o.disconnect(); } }, { threshold: 0.25 });
       o.observe(tl);
     } else tl.classList.add('in');
+  })();
+
+  /* ---------- زمانه‌ی عمودی (تلفن و تبلت) ----------
+     سه ستون حاشیه، رویدادها با خطِ درجه، و مهری که سالِ نقطه‌ی خوانش را می‌نویسد.
+     سال، میان نشانه‌های چیده‌شده درون‌یابی می‌شود تا مهر هنگام پایین رفتن مثل کیلومترشمار بچرخد. */
+  (function vtimeline() {
+    var root = $('#vtl'); if (!root) return;
+    var Y_BIRTH = 128, Y_IMAM = 148, Y_END = 183;
+    var cal = KZ.caliphs;
+    var evs = KZ.events.concat([{ y: 186, t: 'سقوط برمکیان', d: 'خشم ناگهانی هارون' }]).sort(function (a, b) { return a.y - b.y; });
+    function yrs(n) { return n === 1 ? 'یک سال' : KZ.fa(n) + ' سال'; }
+    function evHtml(e) {
+      var cls = 'vev' + (e.y === Y_IMAM ? ' vev-gold' : '') + (e.y === Y_END ? ' vev-end' : '');
+      return '<div class="' + cls + '" data-y="' + e.y + '"><span class="vev-y">' + KZ.fa(e.y) + '</span><div class="vev-t"><b>' + KZ.esc(e.t) + '</b><span>' + KZ.esc(e.d) + '</span></div></div>';
+    }
+    var h = '<p class="vtl-key" aria-hidden="true"><span><i class="k-life"></i>عمر امام</span><span><i class="k-imam"></i>امامت</span><span><i class="k-cal"></i>خلافت</span></p>';
+    h += '<div class="vtl-seal" aria-hidden="true"><div class="vs-y"><b id="vs-y">' + KZ.fa(Y_BIRTH) + '</b><small>قمری</small></div><i class="vs-sep"></i><div class="vs-m"><p class="vs-c" id="vs-c"></p><p class="vs-a" id="vs-a"></p></div></div>';
+    h += '<div class="vtl-main"><div class="vtl-spine" aria-hidden="true"><i class="sp sp-life"></i><i class="sp sp-imam"></i>';
+    cal.forEach(function (c, i) { h += '<i class="sp sp-c sp-c' + i + '"></i>'; });
+    h += '</div><div class="vtl-rail" aria-hidden="true"><i class="vtl-nib"></i></div><div class="vtl-body">';
+    evs.filter(function (e) { return e.y < cal[0].from; }).forEach(function (e) { h += evHtml(e); });
+    cal.forEach(function (c, i) {
+      var d = c.to - c.from, ov = Math.max(0, Math.min(c.to, Y_END) - Math.max(c.from, Y_IMAM));
+      var len = yrs(d) + ' خلافت' + (ov ? (ov === d ? '؛ همه‌اش هم‌زمان با امامت امام' : '؛ ' + yrs(ov) + ' از آن هم‌زمان با امامت امام') : '');
+      h += '<section class="vch vch-' + i + '" aria-label="' + KZ.esc(c.name) + '"><header class="vch-h"><p class="vch-yrs">' + KZ.fa(c.from) + ' تا ' + KZ.fa(c.to) + ' قمری</p><h3>' + KZ.esc(c.name) + '</h3><p class="vch-len">' + len + '</p><p class="vch-t">' + KZ.esc(c.text) + '</p></header>';
+      evs.filter(function (e) { return e.y >= c.from && (e.y < c.to || (i === cal.length - 1 && e.y <= c.to)); }).forEach(function (e) { h += evHtml(e); });
+      h += '</section>';
+    });
+    h += '</div></div>';
+    root.innerHTML = h;
+
+    var elY = $('#vs-y'), elC = $('#vs-c'), elA = $('#vs-a');
+    var main = $('.vtl-main', root), body = $('.vtl-body', root), chs = [].slice.call(root.querySelectorAll('.vch'));
+    var spLife = $('.sp-life', root), spImam = $('.sp-imam', root), spC = [].slice.call(root.querySelectorAll('.sp-c'));
+    var anchors = [], chTop = [], bodyEnd = 0, evEl = {};
+
+    function topOf(el) { var t = 0; while (el && el !== main) { t += el.offsetTop; el = el.offsetParent; } return t; }
+    function dotY(el) { var n = el.querySelector('.vev-y'); return topOf(n) + n.offsetHeight * 0.52; }
+    function box(el, a, b) { el.style.top = a.toFixed(1) + 'px'; el.style.height = Math.max(0, b - a).toFixed(1) + 'px'; }
+
+    function measure() {
+      anchors = []; chTop = [];
+      [].forEach.call(root.querySelectorAll('.vev'), function (el) {
+        var y = +el.getAttribute('data-y'); evEl[y] = el; anchors.push({ t: dotY(el), y: y });
+      });
+      chs.forEach(function (el, i) { var t = topOf(el.querySelector('.vch-h')); chTop.push(t); anchors.push({ t: t, y: cal[i].from }); });
+      bodyEnd = topOf(body) + body.offsetHeight;
+      anchors.push({ t: bodyEnd, y: cal[cal.length - 1].to });
+      anchors.sort(function (a, b) { return a.t - b.t || a.y - b.y; });
+      var tEnd = dotY(evEl[Y_END]);
+      box(spLife, dotY(evEl[Y_BIRTH]), tEnd);
+      box(spImam, dotY(evEl[Y_IMAM]), tEnd);
+      chs.forEach(function (el, i) {
+        box(spC[i], chTop[i] + 2, (i < chs.length - 1 ? chTop[i + 1] : bodyEnd) - 3);
+      });
+    }
+    function yearAt(pos) {
+      var a = anchors, n = a.length;
+      if (!n) return Y_BIRTH;
+      if (pos <= a[0].t) return a[0].y;
+      if (pos >= a[n - 1].t) return a[n - 1].y;
+      for (var i = 0; i < n - 1; i++) {
+        if (pos < a[i + 1].t) {
+          var span = a[i + 1].t - a[i].t;
+          return a[i].y + (span > 0 ? (a[i + 1].y - a[i].y) * (pos - a[i].t) / span : 0);
+        }
+      }
+      return a[n - 1].y;
+    }
+    function caliphAt(pos) {
+      if (pos < chTop[0]) return -1;
+      for (var i = chTop.length - 1; i >= 0; i--) if (pos >= chTop[i]) return i;
+      return -1;
+    }
+    function ageText(y) {
+      if (y > Y_END) return 'پس از شهادت امام';
+      if (y === Y_BIRTH) return 'سال ولادت امام';
+      return KZ.fa(y - Y_BIRTH) + ' ساله' + (y >= Y_IMAM ? '، در مقام امامت' : '');
+    }
+
+    var raf = 0, lastY = -1, lastC = -2;
+    function update() {
+      raf = 0;
+      var r = root.getBoundingClientRect(), H = window.innerHeight;
+      if (r.bottom < -60 || r.top > H + 60 || !anchors.length) return;
+      var rm = main.getBoundingClientRect();
+      var pos = H * 0.5 - rm.top;
+      var p = Math.max(0, Math.min(1, pos / rm.height));
+      main.style.setProperty('--p', (p * 100).toFixed(2) + '%');
+      var y = Math.floor(yearAt(pos) + 0.001), ci = caliphAt(pos);
+      if (y !== lastY) {
+        lastY = y; elY.textContent = KZ.fa(y); elA.textContent = ageText(y);
+        elY.classList.remove('t'); void elY.offsetWidth; elY.classList.add('t');
+      }
+      if (ci !== lastC) { lastC = ci; elC.textContent = ci < 0 ? 'سال‌های نخست' : cal[ci].name; }
+    }
+    function queue() { if (!raf) raf = requestAnimationFrame(update); }
+    function remeasure() { measure(); lastY = -1; lastC = -2; queue(); }
+
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', remeasure);
+    if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(body);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    remeasure();
+
+    /* ورود به صفحه */
+    if ('IntersectionObserver' in window && !KZ.reduced) {
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+      [].forEach.call(root.querySelectorAll('.vev, .vch-h'), function (el) { io.observe(el); });
+      root.classList.add('live');
+    }
   })();
 
   /* ---------- چهار زندان ---------- */
