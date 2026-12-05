@@ -158,7 +158,7 @@ h2::after { content: ""; display: block; width: 86px; height: 5px; margin-top: 1
 .tip b { display: block; font-family: var(--display); font-size: 1.15rem; line-height: 1.55; color: var(--ink); font-weight: 700; padding-bottom: 1px; border-bottom: 2px solid var(--c, var(--gold)); width: max-content; max-width: 100%; }
 .tip span { display: block; margin-top: 3px; font-size: 0.8rem; line-height: 1.7; color: var(--ink-2); }
 
-.hero-text { position: absolute; z-index: 3; inset-inline: 0; top: calc(var(--header-h) + 14px); padding-inline: calc(var(--gut) + 16px); text-align: center; pointer-events: none; }
+.hero-text { position: absolute; z-index: -1; inset-inline: 0; top: calc(var(--header-h) + 14px); padding-inline: calc(var(--gut) + 16px); text-align: center; pointer-events: none; }
 .hero h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.3rem, 4.4vw, 3.8rem); line-height: 1.4; color: var(--ink); }
 .hero .lead { max-width: 41rem; margin: 2px auto 0; font-size: 0.98rem; line-height: 1.95; color: var(--ink-2); }
 .js .hero h1 .w { display: inline-block; opacity: 0; transform: translateY(0.4em); animation: wrise 0.9s var(--ease) calc(0.35s + var(--i) * 0.11s) forwards; }
