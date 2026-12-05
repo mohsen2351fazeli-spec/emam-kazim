@@ -21,6 +21,7 @@
   var seen = {}, sel = -1, mode = '';
   var mq = window.matchMedia('(max-width: 899px)');
   var growTimer = 0, autoTimer = 0;
+  var want = null;   /* شاخه و واژه‌ای که جست‌وجو می‌خواهد: {i, hl} */
 
   /* ---------- باز و بسته ---------- */
   function open(id, origin) {
@@ -58,7 +59,7 @@
 
   function close() {
     if (!isOpen || busy) return;
-    isOpen = false;
+    isOpen = false; want = null;
     clearTimeout(growTimer); clearTimeout(autoTimer);
     if (KZ.stage) KZ.stage.pause(false);
     if (/^#\/(p\/|imam)/.test(location.hash)) setHashRaw('#/');
@@ -256,7 +257,9 @@
     void host.offsetWidth;
     growTimer = setTimeout(function () {
       host.classList.add('grown');
-      autoTimer = setTimeout(function () { if (sel < 0 && isOpen) select(0, true); }, KZ.reduced ? 0 : 900 + cur.sections.length * 70);
+      autoTimer = setTimeout(function () {
+        if (sel < 0 && isOpen) select(want && want.i < cur.sections.length ? want.i : 0, true);
+      }, KZ.reduced ? 0 : want ? 450 : 900 + cur.sections.length * 70);
     }, delay);
   }
 
@@ -282,8 +285,32 @@
         if (seen[cur.id][k]) li.classList.add('seen');
       });
       if (!auto) { var li = items[i]; setTimeout(function () { li.scrollIntoView({ block: 'nearest', behavior: KZ.reduced ? 'auto' : 'smooth' }); }, 120); }
+      if (want && want.i === i) { var w = want; want = null; setTimeout(function () { applyHL(w); }, KZ.reduced ? 0 : 480); }
     }
   }
+  /* ---------- رفتن به یک شاخه و نشان‌کردن واژه‌ی جست‌وجوشده ---------- */
+  function applyHL(w) {
+    if (!w || !w.hl || !KZ.searchMark || !isOpen) return;
+    var host = mode === 'tree' ? document.getElementById('ds-pane') : body.querySelectorAll('.vn')[w.i];
+    if (!host) return;
+    var t = KZ.searchMark(host, w.hl);
+    if (t) t.scrollIntoView({ block: 'center', behavior: KZ.reduced ? 'auto' : 'smooth' });
+  }
+  function gotoSection(id, i, hl, origin) {
+    var p = KZ.byId[id]; if (!p) return;
+    i = Math.max(0, Math.min(p.sections.length - 1, i | 0));
+    if (busy) { setTimeout(function () { gotoSection(id, i, hl, origin); }, 260); return; }
+    want = { i: i, hl: hl || null };
+    if (!isOpen) { open(id, origin); return; }
+    if (!cur || cur.id !== id) { switchTo(id); return; }
+    if (sel === i) {
+      var w = want; want = null;
+      if (mode === 'vine') { var li = body.querySelectorAll('.vn')[i]; if (li && !li.classList.contains('open')) toggleVine(i); }
+      setTimeout(function () { applyHL(w); }, mode === 'vine' ? 480 : 60);
+    } else if (sel > -1) select(i, true);
+    /* اگر هنوز شاخه‌ای انتخاب نشده، همان خودکارِ پس از رشد درخت سراغ want می‌رود */
+  }
+
   function toggleVine(i) {
     var li = body.querySelectorAll('.vn')[i]; var o = li.classList.toggle('open');
     li.firstChild.setAttribute('aria-expanded', o);
@@ -296,7 +323,10 @@
     var html =
       '<article class="sec"><h3 class="sec-title" style="--d:0">' + KZ.esc(s.t) + '</h3>' + secInner(s).replace(/--d:(\d+)/g, function (m, d) { return '--d:' + (+d + 1); }) + '</article>' +
       (n > 1 ? '<button type="button" class="sec-next" data-i="' + ((i + 1) % n) + '"><span>شاخه‌ی بعدی</span><b>' + KZ.esc(next.t) + '</b></button>' : '');
-    var put = function () { pane.innerHTML = html; pane.scrollTop = 0; pane.classList.remove('out'); pane.classList.remove('in'); void pane.offsetWidth; pane.classList.add('in'); };
+    var put = function () {
+      pane.innerHTML = html; pane.scrollTop = 0; pane.classList.remove('out'); pane.classList.remove('in'); void pane.offsetWidth; pane.classList.add('in');
+      if (want && want.i === i) { var w = want; want = null; setTimeout(function () { applyHL(w); }, 160); }
+    };
     if (pane.firstChild && !KZ.reduced) { pane.classList.add('out'); setTimeout(put, 140); } else put();
   }
 
@@ -357,6 +387,7 @@
   });
 
   KZ.openDossier = open;
+  KZ.dossierGoto = gotoSection;
   KZ.closeDossier = close;
   KZ.dossierIsOpen = function () { return isOpen; };
   KZ.dossierShowing = function () { return cur ? cur.id : null; };
