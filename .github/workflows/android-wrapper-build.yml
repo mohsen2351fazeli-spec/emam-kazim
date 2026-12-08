@@ -1,6 +1,12 @@
 name: Build offline Android APK
 
 on:
+  push:
+    branches:
+      - android-wrapper-bootstrap
+    paths:
+      - "android-wrapper/**"
+      - ".github/workflows/android-wrapper-*.yml"
   pull_request:
     paths:
       - "android-wrapper/**"
