@@ -66,6 +66,9 @@ jobs:
           test -s www/emam-bagher-emam-sadegh/js/data-book.js
           test -s www/emam-kazim/fonts/Estedad-VF.woff2
           test -s www/emam-bagher-emam-sadegh/fonts/Estedad-VF.woff2
+          test -s www/android-back.js
+          grep -q "android-back.js" www/emam-kazim/index.html
+          grep -q "android-back.js" www/emam-bagher-emam-sadegh/index.html
           echo "Both local libraries and their book data/fonts are present."
 
       - name: Generate native Android project
