@@ -43,8 +43,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify runner Android SDK
+        run: |
+          test -d "$ANDROID_HOME/platform-tools"
+          test -d "$ANDROID_HOME/cmdline-tools"
 
       - name: Install Capacitor dependencies
         working-directory: emam-kazim/android-wrapper
