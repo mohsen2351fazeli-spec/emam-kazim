@@ -4,7 +4,6 @@ const config: CapacitorConfig = {
   appId: 'ir.mohsenfazeli.manzume.yaran',
   appName: 'منظومه یاران اهل‌بیت',
   webDir: 'www',
-  bundledWebRuntime: false,
   loggingBehavior: 'none'
 };
 
