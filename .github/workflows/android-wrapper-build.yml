@@ -75,7 +75,7 @@ jobs:
           p = Path("android/variables.gradle")
           s = p.read_text()
           import re
-          updated, count = re.subn(r"minSdkVersion\\s*=\\s*\\d+", "minSdkVersion = 24", s, count=1)
+          updated, count = re.subn(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", s, count=1)
           if count != 1:
               raise SystemExit("Could not locate minSdkVersion in android/variables.gradle")
           p.write_text(updated)
