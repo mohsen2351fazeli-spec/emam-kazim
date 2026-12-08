@@ -1,0 +1,21 @@
+{
+  "name": "manzume-yaran-android",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Android wrapper for the two offline Persian research libraries",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "cap:sync": "npm run prepare:web && cap sync android",
+    "android:open": "cap open android",
+    "android:run": "cap run android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}
