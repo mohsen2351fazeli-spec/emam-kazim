@@ -1,0 +1,10 @@
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'ir.mohsenfazeli.manzume.yaran',
+  appName: 'منظومه یاران اهل‌بیت',
+  webDir: 'www',
+  loggingBehavior: 'none'
+};
+
+export default config;

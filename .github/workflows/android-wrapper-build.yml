@@ -1,0 +1,110 @@
+name: Build offline Android APK
+
+on:
+  push:
+    branches:
+      - android-wrapper-bootstrap
+    paths:
+      - "android-wrapper/**"
+      - ".github/workflows/android-wrapper-*.yml"
+  pull_request:
+    paths:
+      - "android-wrapper/**"
+      - ".github/workflows/android-wrapper-*.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Imam Kazim source and wrapper
+        uses: actions/checkout@v4
+        with:
+          path: emam-kazim
+
+      - name: Checkout Imam Baqer and Imam Sadiq source
+        uses: actions/checkout@v4
+        with:
+          repository: mohsen2351fazeli-spec/emam-bagher-emam-sadegh
+          path: emam-bagher-emam-sadegh
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Verify runner Android SDK
+        run: |
+          test -d "$ANDROID_HOME/platform-tools"
+          test -d "$ANDROID_HOME/cmdline-tools"
+
+      - name: Install Capacitor dependencies
+        working-directory: emam-kazim/android-wrapper
+        run: npm install
+
+      - name: Assemble both websites into the offline bundle
+        working-directory: emam-kazim/android-wrapper
+        env:
+          SECOND_SITE_DIR: ${{ github.workspace }}/emam-bagher-emam-sadegh
+        run: npm run prepare:web
+
+      - name: Verify local assets and book data
+        working-directory: emam-kazim/android-wrapper
+        run: |
+          test -s www/index.html
+          test -s www/emam-kazim/index.html
+          test -s www/emam-kazim/js/data-book.js
+          test -s www/emam-bagher-emam-sadegh/index.html
+          test -s www/emam-bagher-emam-sadegh/js/data-book.js
+          test -s www/emam-kazim/fonts/Estedad-VF.woff2
+          test -s www/emam-bagher-emam-sadegh/fonts/Estedad-VF.woff2
+          test -s www/android-back.js
+          grep -q "android-back.js" www/emam-kazim/index.html
+          grep -q "android-back.js" www/emam-bagher-emam-sadegh/index.html
+          echo "Both local libraries and their book data/fonts are present."
+
+      - name: Generate native Android project
+        working-directory: emam-kazim/android-wrapper
+        run: npx cap add android
+
+      - name: Enforce Android 7.0 minimum (API 24)
+        working-directory: emam-kazim/android-wrapper
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/variables.gradle")
+          s = p.read_text()
+          import re
+          updated, count = re.subn(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", s, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate minSdkVersion in android/variables.gradle")
+          p.write_text(updated)
+          print("minSdkVersion set to 24")
+          PY
+
+      - name: Sync Capacitor Android assets
+        working-directory: emam-kazim/android-wrapper
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: emam-kazim/android-wrapper/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: manzume-yaran-debug-apk
+          path: emam-kazim/android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
