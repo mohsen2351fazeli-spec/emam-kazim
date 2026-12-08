@@ -9,6 +9,7 @@ This project packages the two existing static websites as one offline Android ap
 - One app with two independent libraries.
 - All book assets bundled locally; no runtime website/CDN dependency.
 - Existing library UI/UX is not redesigned.
+- A small bundled Capacitor bridge handles Android hardware Back: it closes search first, returns from an open dossier through the libraries' existing history routing, and exits only from the launcher.
 
 ## Required local folder layout
 
@@ -57,7 +58,7 @@ Build and test on API 24 and a current Android device. The final AAB/APK must be
 - [ ] 3D stages, touch rotation and pinch zoom work in portrait and landscape.
 - [ ] Dossiers, previous/next navigation, search, book text and footnotes work.
 - [ ] Persian typography, RTL layout and responsive spacing match the web originals.
-- [ ] Android Back closes an open dossier/search layer before leaving a library.
+- [ ] Android Back closes an open search layer first, closes an open dossier through the existing hash/history route, and exits only from the launcher.
 - [ ] No required request is made to GitHub Pages, a CDN or another remote host.
 - [ ] Compare screenshots against the original sites before release.
 
