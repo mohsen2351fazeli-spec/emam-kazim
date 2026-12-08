@@ -65,4 +65,4 @@ Build and test on API 24 and a current Android device. The final AAB/APK must be
 
 The web preparation script intentionally copies only the known site payload folders and entry files. It does not modify either original website. Any future new local asset directory added to either website must be added to the copy list and verified in the offline test.
 
-The Android project is generated locally by Capacitor and is not committed in this bootstrap change yet. After generation and device testing, commit the native Android project and its Gradle wrapper files.
+The app selector source lives in `app-shell/index.html`; generated web assets are written to `www/`.\n\nThe Android project is generated locally by Capacitor and is not committed in this bootstrap change yet. After generation and device testing, commit the native Android project and its Gradle wrapper files.
