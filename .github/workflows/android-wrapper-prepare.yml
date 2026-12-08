@@ -1,0 +1,49 @@
+name: Android wrapper web bundle
+
+on:
+  pull_request:
+    paths:
+      - "android-wrapper/**"
+      - ".github/workflows/android-wrapper-prepare.yml"
+  workflow_dispatch:
+
+jobs:
+  prepare-offline-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Imam Kazim source and wrapper
+        uses: actions/checkout@v4
+        with:
+          path: emam-kazim
+
+      - name: Checkout Imam Baqer and Imam Sadiq source
+        uses: actions/checkout@v4
+        with:
+          repository: mohsen2351fazeli-spec/emam-bagher-emam-sadegh
+          path: emam-bagher-emam-sadegh
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install wrapper dependencies
+        working-directory: emam-kazim/android-wrapper
+        run: npm install
+
+      - name: Assemble offline web bundle
+        working-directory: emam-kazim/android-wrapper
+        env:
+          SECOND_SITE_DIR: ${{ github.workspace }}/emam-bagher-emam-sadegh
+        run: npm run prepare:web
+
+      - name: Verify both local libraries were copied
+        working-directory: emam-kazim/android-wrapper
+        run: |
+          test -s www/index.html
+          test -s www/emam-kazim/index.html
+          test -s www/emam-kazim/js/data-book.js
+          test -s www/emam-bagher-emam-sadegh/index.html
+          test -s www/emam-bagher-emam-sadegh/js/data-book.js
+          test -s www/emam-kazim/fonts/Estedad-VF.woff2
+          test -s www/emam-bagher-emam-sadegh/fonts/Estedad-VF.woff2
