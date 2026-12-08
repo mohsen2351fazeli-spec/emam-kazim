@@ -34,7 +34,7 @@ validateSite(secondSite, 'Emam Baqer/Sadeq site');
 
 rmSync(webRoot, { recursive: true, force: true });
 mkdirSync(webRoot, { recursive: true });
-cpSync(resolve(appRoot, 'www/index.html'), resolve(webRoot, 'index.html'));
+cpSync(resolve(appRoot, 'app-shell/index.html'), resolve(webRoot, 'index.html'));
 
 copySite(firstSite, resolve(webRoot, 'emam-kazim'), 'Emam Kazim');
 copySite(secondSite, resolve(webRoot, 'emam-bagher-emam-sadegh'), 'Emam Baqer/Sadeq');
